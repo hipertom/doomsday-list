@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CINEMA_DATE_LABEL, CINEMA_TIME_LABEL } from "@/data/watchlist";
 import type { Progress, ProgressCount } from "@/lib/progress";
 import { PRIORITIES } from "@/lib/types";
 import { Countdown } from "./Countdown";
@@ -9,7 +10,7 @@ interface HeroProps {
   progress: Progress;
 }
 
-/** Watched (solid green) followed by seen-before / needs-rewatch (solid ice blue). */
+/** Watched: recently (green) followed by needs-rewatch (ice blue). */
 function SegmentBar({
   count,
   className,
@@ -26,8 +27,8 @@ function SegmentBar({
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={count.total}
-      aria-valuenow={count.done}
-      aria-label={`${count.done} of ${count.total} watched, ${count.rewatch} seen before but need a rewatch`}
+      aria-valuenow={count.seen}
+      aria-label={`${count.seen} of ${count.total} watched: ${count.done} recently, ${count.rewatch} need a rewatch`}
     >
       <div
         className={`h-full bg-gradient-to-r from-doom-dim to-doom transition-[width] duration-500 ${
@@ -72,7 +73,9 @@ export function Hero({ backdrop, target, progress }: HeroProps) {
         <p className="mt-2 text-sm text-steel">
           Everything to watch before{" "}
           <span className="text-bone">Avengers: Doomsday</span> ·{" "}
-          <span className="font-mono text-bone">Fri 19 Dec 2026 · 20:00</span>
+          <span className="font-mono text-bone">
+            {CINEMA_DATE_LABEL} · {CINEMA_TIME_LABEL}
+          </span>
         </p>
 
         <div className="mt-5">
@@ -86,12 +89,12 @@ export function Hero({ backdrop, target, progress }: HeroProps) {
                 Watched
               </p>
               <p className="font-display text-4xl leading-none tracking-wide">
-                <span className="text-doom glow-doom">{progress.done}</span>
+                <span className="text-doom glow-doom">{progress.seen}</span>
                 <span className="text-steel"> / {progress.total}</span>
               </p>
             </div>
             <p className="text-right text-sm text-steel">
-              <span className="text-bone">{progress.remaining}</span> left
+              <span className="text-bone">{progress.remaining}</span> to watch
               {progress.inProgress > 0 && (
                 <>
                   {" · "}
@@ -109,11 +112,11 @@ export function Hero({ backdrop, target, progress }: HeroProps) {
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.15em] text-steel">
             <li className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-doom" aria-hidden="true" />
-              Watched {progress.done}
+              Recently watched {progress.done}
             </li>
             <li className="flex items-center gap-1.5">
               <span className="bg-ice size-2 rounded-full" aria-hidden="true" />
-              Seen before {progress.rewatch}
+              Needs rewatch {progress.rewatch}
             </li>
           </ul>
 
@@ -127,13 +130,8 @@ export function Hero({ backdrop, target, progress }: HeroProps) {
                   </dt>
                   <dd className="mt-1">
                     <span className="font-display text-xl tracking-wide text-bone">
-                      {count.done}/{count.total}
+                      {count.seen}/{count.total}
                     </span>
-                    {count.rewatch > 0 && (
-                      <span className="ml-1.5 font-mono text-[10px] text-ice">
-                        +{count.rewatch}
-                      </span>
-                    )}
                     <SegmentBar count={count} className="mt-1 h-1" />
                   </dd>
                 </div>

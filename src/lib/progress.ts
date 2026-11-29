@@ -7,12 +7,15 @@ import {
 
 export interface ProgressCount {
   done: number;
-  /** Seen before but long ago: partial credit, shown as a second bar segment. */
+  /** Seen before but long ago: counts as seen, shown as a second bar segment. */
   rewatch: number;
+  /** Everything already seen at least once: done + rewatch. */
+  seen: number;
   total: number;
 }
 
 export interface Progress extends ProgressCount {
+  /** Essentials still to watch: To Watch + In Progress (Needs Rewatch is optional). */
   remaining: number;
   inProgress: number;
   byPriority: Record<Priority, ProgressCount>;
@@ -34,7 +37,7 @@ export function isDone(item: Pick<WatchItem, "status">): boolean {
 
 export function computeProgress(items: WatchItem[]): Progress {
   const byPriority = Object.fromEntries(
-    PRIORITIES.map((p) => [p, { done: 0, rewatch: 0, total: 0 }]),
+    PRIORITIES.map((p) => [p, { done: 0, rewatch: 0, seen: 0, total: 0 }]),
   ) as Record<Priority, ProgressCount>;
 
   let done = 0;
@@ -54,11 +57,16 @@ export function computeProgress(items: WatchItem[]): Progress {
     }
   }
 
+  for (const bucket of Object.values(byPriority)) {
+    bucket.seen = bucket.done + bucket.rewatch;
+  }
+
   return {
     done,
     rewatch,
+    seen: done + rewatch,
     total: items.length,
-    remaining: items.length - done,
+    remaining: items.length - done - rewatch,
     inProgress,
     byPriority,
   };

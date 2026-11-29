@@ -1,4 +1,4 @@
-import { DEFAULT_FILTERS, type Era, type Filters, type SortMode } from "./filters";
+import { DEFAULT_FILTERS, VIEWS, type Era, type Filters, type SortMode, type View } from "./filters";
 import { EDITABLE_STATUSES, PRIORITIES, TAGS } from "./types";
 
 /** Per-device view preferences, kept in a cookie so the server renders them. */
@@ -26,7 +26,7 @@ export function parsePrefs(raw: string | undefined): Prefs {
     return {
       sort: data.sort === "priority" ? "priority" : "release",
       filters: {
-        view: f.view === "all" ? "all" : "left",
+        view: VIEWS.includes(f.view as View) ? (f.view as View) : DEFAULT_FILTERS.view,
         statuses: only(EDITABLE_STATUSES, f.statuses),
         priorities: only(PRIORITIES, f.priorities),
         eras: Array.isArray(f.eras)

@@ -3,21 +3,32 @@
 import type { ReactNode } from "react";
 import {
   DEFAULT_FILTERS,
+  VIEWS,
   activeFilterCount,
   eraLabel,
   toggle,
   type Era,
   type Filters,
+  type SortMode,
 } from "@/lib/filters";
 import { EDITABLE_STATUSES, PRIORITIES, type Tag } from "@/lib/types";
 import { STATUS_STYLE } from "./meta";
 import { Sheet } from "./Sheet";
+import { VIEW_LABEL } from "./Toolbar";
+
+const PRESET_HINT = {
+  essentials: "to watch + in progress",
+  optional: "+ needs rewatch",
+  all: "every title",
+} as const;
 
 interface FilterSheetProps {
   filters: Filters;
   eras: Era[];
   tags: Tag[];
   resultCount: number;
+  sort: SortMode;
+  onSort: (sort: SortMode) => void;
   onChange: (filters: Filters) => void;
   onClose: () => void;
 }
@@ -63,6 +74,8 @@ export function FilterSheet({
   eras,
   tags,
   resultCount,
+  sort,
+  onSort,
   onChange,
   onClose,
 }: FilterSheetProps) {
@@ -70,12 +83,21 @@ export function FilterSheet({
 
   return (
     <Sheet title="Filters" subtitle="Combine to narrow down the list" onClose={onClose}>
-      <Group label="View">
-        <Chip active={filters.view === "left"} onClick={() => set({ view: "left" })}>
-          What&apos;s left
+      <Group label="Preset">
+        {VIEWS.map((view) => (
+          <Chip key={view} active={filters.view === view} onClick={() => set({ view })}>
+            {VIEW_LABEL[view]}
+            <span className="text-[11px] opacity-70">· {PRESET_HINT[view]}</span>
+          </Chip>
+        ))}
+      </Group>
+
+      <Group label="Sort">
+        <Chip active={sort === "release"} onClick={() => onSort("release")}>
+          Release order
         </Chip>
-        <Chip active={filters.view === "all"} onClick={() => set({ view: "all" })}>
-          All titles
+        <Chip active={sort === "priority"} onClick={() => onSort("priority")}>
+          Priority first
         </Chip>
       </Group>
 

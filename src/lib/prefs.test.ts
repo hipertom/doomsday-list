@@ -20,4 +20,9 @@ describe("prefs cookie", () => {
     expect(parsed.filters.statuses).toEqual(["To Watch"]);
     expect(parsed.filters.eras).toEqual([]);
   });
+
+  it("maps the old What's left view to the Essentials default", () => {
+    const old = encodeURIComponent(JSON.stringify({ filters: { view: "left" } }));
+    expect(parsePrefs(old).filters.view).toBe("essentials");
+  });
 });

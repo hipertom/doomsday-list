@@ -16,13 +16,6 @@ export const EDITABLE_STATUSES = [
 ] as const satisfies readonly Status[];
 export type EditableStatus = (typeof EDITABLE_STATUSES)[number];
 
-/** Statuses that count as "still to do" for the What's left view. */
-export const REMAINING_STATUSES: readonly Status[] = [
-  "To Watch",
-  "In Progress",
-  "Needs Rewatch",
-];
-
 export const PRIORITIES = ["must-watch", "recommended", "optional"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 

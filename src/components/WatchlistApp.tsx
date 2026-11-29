@@ -4,20 +4,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CINEMA_VISIT } from "@/data/watchlist";
 import {
   DEFAULT_FILTERS,
+  VIEWS,
   activeFilterCount,
   applyFilters,
   eraOf,
+  inView,
   sortItems,
   type Era,
   type Filters,
   type SortMode,
+  type View,
 } from "@/lib/filters";
 import { tmdbImage } from "@/lib/images";
 import { PREFS_COOKIE, serializePrefs, type Prefs } from "@/lib/prefs";
 import { computeProgress, withStatuses } from "@/lib/progress";
 import type { ArtworkMap } from "@/lib/tmdb";
 import {
-  REMAINING_STATUSES,
   TAGS,
   type EditableStatus,
   type StatusMap,
@@ -30,7 +32,7 @@ import { Hero } from "./Hero";
 import { PinDialog } from "./PinDialog";
 import { StatusPicker } from "./StatusPicker";
 import { Timeline } from "./Timeline";
-import { Toolbar } from "./Toolbar";
+import { Toolbar, VIEW_LABEL } from "./Toolbar";
 
 interface WatchlistAppProps {
   items: WatchItem[];
@@ -117,10 +119,10 @@ export function WatchlistApp({
     [liveItems, filters, sort],
   );
   const counts = useMemo(
-    () => ({
-      left: applyFilters(liveItems, { ...filters, view: "left" }).length,
-      all: applyFilters(liveItems, { ...filters, view: "all" }).length,
-    }),
+    () =>
+      Object.fromEntries(
+        VIEWS.map((view) => [view, applyFilters(liveItems, { ...filters, view }).length]),
+      ) as Record<View, number>,
     [liveItems, filters],
   );
   const eras = useMemo(() => [...new Set(items.map(eraOf))] as Era[], [items]);
@@ -156,14 +158,12 @@ export function WatchlistApp({
       if (!res.ok) throw new Error(String(res.status));
 
       const label = item.seasons ? `${item.title} ${item.seasons.join(", ")}` : item.title;
-      const leavesView =
-        filters.view === "left" && !REMAINING_STATUSES.includes(status);
+      const leavesView = !inView(status, filters.view);
       showToast({
         tone: "info",
         message:
-          status === "Recently Watched"
-            ? `${label} — watched${leavesView ? ", moved out of What's left" : ""}`
-            : `${label} → ${status}`,
+          (status === "Recently Watched" ? `${label} — watched` : `${label} → ${status}`) +
+          (leavesView ? `, moved out of ${VIEW_LABEL[filters.view]}` : ""),
         undo: () => saveStatus({ ...item, status }, previous as EditableStatus),
       });
     } catch {
@@ -211,14 +211,11 @@ export function WatchlistApp({
 
       <Toolbar
         view={filters.view}
-        leftCount={counts.left}
-        allCount={counts.all}
-        filterCount={activeFilterCount(filters)}
-        sort={sort}
+        counts={counts}
+        filterCount={activeFilterCount(filters) + (sort === "priority" ? 1 : 0)}
         authorized={authorized}
         onView={(view) => setFilters((f) => ({ ...f, view }))}
         onOpenFilters={() => setFiltersOpen(true)}
-        onToggleSort={() => setSort((s) => (s === "release" ? "priority" : "release"))}
         onLockClick={handleLockClick}
       />
 
@@ -252,14 +249,16 @@ export function WatchlistApp({
         ) : (
           <div className="metal rounded-xl px-6 py-10 text-center">
             <p className="font-display text-3xl tracking-wide text-doom glow-doom">
-              {filters.view === "left" && activeFilterCount(filters) === 0
+              {filters.view !== "all" && activeFilterCount(filters) === 0
                 ? "All caught up"
                 : "Nothing here"}
             </p>
             <p className="mt-2 text-sm text-steel">
-              {filters.view === "left" && activeFilterCount(filters) === 0
-                ? "Every title is watched. See you at the cinema."
-                : "No titles match these filters."}
+              {filters.view === "essentials" && activeFilterCount(filters) === 0
+                ? "Every essential is done. Rewatches live under Optional."
+                : filters.view === "optional" && activeFilterCount(filters) === 0
+                  ? "Nothing left to watch or rewatch. See you at the cinema."
+                  : "No titles match these filters."}
             </p>
           </div>
         )}
@@ -320,6 +319,8 @@ export function WatchlistApp({
           eras={eras}
           tags={tags}
           resultCount={visible.length}
+          sort={sort}
+          onSort={setSort}
           onChange={setFilters}
           onClose={() => setFiltersOpen(false)}
         />

@@ -1,6 +1,5 @@
 import {
   PRIORITIES,
-  REMAINING_STATUSES,
   type Priority,
   type Status,
   type Tag,
@@ -8,7 +7,25 @@ import {
   type WatchItem,
 } from "./types";
 
-export type View = "left" | "all";
+/**
+ * View presets:
+ * - essentials: what you still have to watch (To Watch + In Progress)
+ * - optional:   essentials plus titles that could use a refresh (Needs Rewatch)
+ * - all:        every title, no status restriction
+ */
+export const VIEWS = ["essentials", "optional", "all"] as const;
+export type View = (typeof VIEWS)[number];
+
+export const VIEW_STATUSES: Record<View, readonly Status[] | null> = {
+  essentials: ["To Watch", "In Progress"],
+  optional: ["To Watch", "In Progress", "Needs Rewatch"],
+  all: null,
+};
+
+export function inView(status: Status, view: View): boolean {
+  const allowed = VIEW_STATUSES[view];
+  return allowed === null || allowed.includes(status);
+}
 export type SortMode = "release" | "priority";
 
 /** A group key for universe/phase filtering: "Fox X-Men" or "MCU 1".."MCU 6". */
@@ -23,7 +40,7 @@ export interface Filters {
 }
 
 export const DEFAULT_FILTERS: Filters = {
-  view: "left",
+  view: "essentials",
   statuses: [],
   priorities: [],
   eras: [],
@@ -51,7 +68,7 @@ export function applyFilters<T extends WatchItem>(
 ): T[] {
   return items.filter(
     (item) =>
-      (filters.view === "all" || REMAINING_STATUSES.includes(item.status)) &&
+      inView(item.status, filters.view) &&
       matches(filters.statuses, item.status) &&
       matches(filters.priorities, item.priority) &&
       matches(filters.eras, eraOf(item)) &&

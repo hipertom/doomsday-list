@@ -13,10 +13,17 @@ import { isEditableStatus } from "./types";
 const ids = (items: { id: number }[]) => items.map((i) => i.id);
 
 describe("applyFilters", () => {
-  it("What's left shows To Watch, In Progress and Needs Rewatch", () => {
-    const left = applyFilters(WATCH_ITEMS, DEFAULT_FILTERS);
-    expect(left).toHaveLength(14);
-    expect(left.every((i) => i.status !== "Recently Watched")).toBe(true);
+  it("Essentials (default) shows only To Watch and In Progress", () => {
+    const essentials = applyFilters(WATCH_ITEMS, DEFAULT_FILTERS);
+    expect(essentials).toHaveLength(10);
+    expect(essentials.every((i) => i.status === "To Watch" || i.status === "In Progress")).toBe(true);
+  });
+
+  it("Optional adds Needs Rewatch", () => {
+    const optional = applyFilters(WATCH_ITEMS, { ...DEFAULT_FILTERS, view: "optional" });
+    expect(optional).toHaveLength(14);
+    expect(optional.some((i) => i.status === "Needs Rewatch")).toBe(true);
+    expect(optional.every((i) => i.status !== "Recently Watched")).toBe(true);
   });
 
   it("All view shows everything", () => {
@@ -45,6 +52,9 @@ describe("applyFilters", () => {
   it("filters Fox X-Men by era", () => {
     expect(
       ids(applyFilters(WATCH_ITEMS, { ...DEFAULT_FILTERS, eras: ["Fox X-Men"] })),
+    ).toEqual([]); // both are Needs Rewatch, so not essentials
+    expect(
+      ids(applyFilters(WATCH_ITEMS, { ...DEFAULT_FILTERS, view: "optional", eras: ["Fox X-Men"] })),
     ).toEqual([1, 2]);
   });
 });

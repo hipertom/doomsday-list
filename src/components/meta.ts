@@ -36,18 +36,15 @@ export const STATUS_STYLE: Record<
   },
 };
 
-export const PRIORITY_STYLE: Record<Priority, { badge: string; bar: string }> = {
+export const PRIORITY_STYLE: Record<Priority, { badge: string }> = {
   "must-watch": {
     badge: "bg-doom text-void border-doom",
-    bar: "bg-doom",
   },
   recommended: {
     badge: "border-doom/50 text-doom bg-transparent",
-    bar: "bg-doom-dim",
   },
   optional: {
     badge: "border-iron-600 text-steel bg-transparent",
-    bar: "bg-iron-600",
   },
 };
 

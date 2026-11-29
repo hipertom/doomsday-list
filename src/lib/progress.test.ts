@@ -32,9 +32,10 @@ describe("computeProgress", () => {
     expect(p.done).toBe(5); // ids 4, 5, 7, 13, 14
     expect(p.remaining).toBe(14);
     expect(p.inProgress).toBe(2); // ids 9, 16
-    expect(p.byPriority["must-watch"]).toEqual({ done: 3, total: 10 });
-    expect(p.byPriority.recommended).toEqual({ done: 2, total: 6 });
-    expect(p.byPriority.optional).toEqual({ done: 0, total: 3 });
+    expect(p.rewatch).toBe(4); // ids 1, 2, 3, 6
+    expect(p.byPriority["must-watch"]).toEqual({ done: 3, rewatch: 0, total: 10 });
+    expect(p.byPriority.recommended).toEqual({ done: 2, rewatch: 3, total: 6 });
+    expect(p.byPriority.optional).toEqual({ done: 0, rewatch: 1, total: 3 });
   });
 
   it("updates when statuses change", () => {
@@ -44,5 +45,6 @@ describe("computeProgress", () => {
     expect(p.done).toBe(5);
     expect(p.byPriority["must-watch"].done).toBe(4);
     expect(p.byPriority.recommended.done).toBe(1);
+    expect(p.rewatch).toBe(4);
   });
 });

@@ -1,8 +1,7 @@
 import Image from "next/image";
-import type { Progress } from "@/lib/progress";
+import type { Progress, ProgressCount } from "@/lib/progress";
 import { PRIORITIES } from "@/lib/types";
 import { Countdown } from "./Countdown";
-import { PRIORITY_STYLE } from "./meta";
 
 interface HeroProps {
   backdrop: string | null;
@@ -10,9 +9,41 @@ interface HeroProps {
   progress: Progress;
 }
 
-export function Hero({ backdrop, target, progress }: HeroProps) {
-  const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
+/** Watched (solid green) followed by seen-before / needs-rewatch (solid ice blue). */
+function SegmentBar({
+  count,
+  className,
+  glow = false,
+}: {
+  count: ProgressCount;
+  className: string;
+  glow?: boolean;
+}) {
+  const pct = (n: number) => (count.total ? (n / count.total) * 100 : 0);
+  return (
+    <div
+      className={`flex overflow-hidden rounded-full bg-iron-950 ${className}`}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={count.total}
+      aria-valuenow={count.done}
+      aria-label={`${count.done} of ${count.total} watched, ${count.rewatch} seen before but need a rewatch`}
+    >
+      <div
+        className={`h-full bg-gradient-to-r from-doom-dim to-doom transition-[width] duration-500 ${
+          glow ? "shadow-[0_0_12px_rgb(61_255_127/0.6)]" : ""
+        }`}
+        style={{ width: `${pct(count.done)}%` }}
+      />
+      <div
+        className="bg-ice h-full transition-[width] duration-500"
+        style={{ width: `${pct(count.rewatch)}%` }}
+      />
+    </div>
+  );
+}
 
+export function Hero({ backdrop, target, progress }: HeroProps) {
   return (
     <header className="relative overflow-hidden border-b border-iron-700/60">
       <div className="scanlines absolute inset-0">
@@ -70,23 +101,25 @@ export function Hero({ backdrop, target, progress }: HeroProps) {
             </p>
           </div>
 
-          <div
-            className="mt-3 h-2.5 overflow-hidden rounded-full bg-iron-950 ring-1 ring-iron-700"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={progress.total}
-            aria-valuenow={progress.done}
-            aria-label={`${progress.done} of ${progress.total} watched`}
-          >
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-doom-dim to-doom shadow-[0_0_12px_rgb(61_255_127/0.6)] transition-[width] duration-500"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+          <SegmentBar
+            count={progress}
+            className="mt-3 h-2.5 ring-1 ring-iron-700"
+            glow
+          />
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.15em] text-steel">
+            <li className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-doom" aria-hidden="true" />
+              Watched {progress.done}
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="bg-ice size-2 rounded-full" aria-hidden="true" />
+              Seen before {progress.rewatch}
+            </li>
+          </ul>
 
           <dl className="mt-4 grid grid-cols-3 gap-3">
             {PRIORITIES.map((p) => {
-              const { done, total } = progress.byPriority[p];
+              const count = progress.byPriority[p];
               return (
                 <div key={p}>
                   <dt className="truncate font-mono text-[10px] uppercase tracking-[0.15em] text-steel">
@@ -94,14 +127,14 @@ export function Hero({ backdrop, target, progress }: HeroProps) {
                   </dt>
                   <dd className="mt-1">
                     <span className="font-display text-xl tracking-wide text-bone">
-                      {done}/{total}
+                      {count.done}/{count.total}
                     </span>
-                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-iron-950">
-                      <div
-                        className={`h-full rounded-full ${PRIORITY_STYLE[p].bar} transition-[width] duration-500`}
-                        style={{ width: `${total ? (done / total) * 100 : 0}%` }}
-                      />
-                    </div>
+                    {count.rewatch > 0 && (
+                      <span className="ml-1.5 font-mono text-[10px] text-ice">
+                        +{count.rewatch}
+                      </span>
+                    )}
+                    <SegmentBar count={count} className="mt-1 h-1" />
                   </dd>
                 </div>
               );

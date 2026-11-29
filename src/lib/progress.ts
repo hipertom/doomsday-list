@@ -7,6 +7,8 @@ import {
 
 export interface ProgressCount {
   done: number;
+  /** Seen before but long ago: partial credit, shown as a second bar segment. */
+  rewatch: number;
   total: number;
 }
 
@@ -32,10 +34,11 @@ export function isDone(item: Pick<WatchItem, "status">): boolean {
 
 export function computeProgress(items: WatchItem[]): Progress {
   const byPriority = Object.fromEntries(
-    PRIORITIES.map((p) => [p, { done: 0, total: 0 }]),
+    PRIORITIES.map((p) => [p, { done: 0, rewatch: 0, total: 0 }]),
   ) as Record<Priority, ProgressCount>;
 
   let done = 0;
+  let rewatch = 0;
   let inProgress = 0;
   for (const item of items) {
     const bucket = byPriority[item.priority];
@@ -43,6 +46,9 @@ export function computeProgress(items: WatchItem[]): Progress {
     if (isDone(item)) {
       done++;
       bucket.done++;
+    } else if (item.status === "Needs Rewatch") {
+      rewatch++;
+      bucket.rewatch++;
     } else if (item.status === "In Progress") {
       inProgress++;
     }
@@ -50,6 +56,7 @@ export function computeProgress(items: WatchItem[]): Progress {
 
   return {
     done,
+    rewatch,
     total: items.length,
     remaining: items.length - done,
     inProgress,

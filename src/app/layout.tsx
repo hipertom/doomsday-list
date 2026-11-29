@@ -13,10 +13,30 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Catch-up watchlist before Avengers: Doomsday in the cinema on 16 December 2026.";
+
+// Vercel exposes the production domain (the custom domain when one is set).
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Doomsday Watchlist",
-  description:
-    "Catch-up watchlist before Avengers: Doomsday in the cinema on 16 December 2026.",
+  description,
+  openGraph: {
+    type: "website",
+    title: "Doomsday Watchlist",
+    description,
+    siteName: "Doomsday Watchlist",
+    locale: "en_GB",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Doomsday Watchlist",
+    description,
+  },
 };
 
 export const viewport: Viewport = {

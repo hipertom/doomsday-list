@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { CINEMA_DATE_LABEL, CINEMA_TIME_LABEL } from "@/data/watchlist";
 import type { WatchItem } from "@/lib/types";
 import { useNow } from "./Countdown";
 
@@ -59,11 +60,11 @@ export function FinishLine({ item, target, backdrop, poster, remaining }: Finish
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-wider">
               <div>
                 <dt className="text-steel">Date</dt>
-                <dd className="text-bone">Fri 19 Dec 2026</dd>
+                <dd className="text-bone">{CINEMA_DATE_LABEL}</dd>
               </div>
               <div>
                 <dt className="text-steel">Time</dt>
-                <dd className="text-bone">20:00</dd>
+                <dd className="text-bone">{CINEMA_TIME_LABEL}</dd>
               </div>
               <div>
                 <dt className="text-steel">Status</dt>
@@ -89,7 +90,7 @@ export function FinishLine({ item, target, backdrop, poster, remaining }: Finish
             ) : (
               <>
                 <span className="text-bone">{remaining}</span>{" "}
-                {remaining === 1 ? "title" : "titles"} to go before the lights go down.
+                {remaining === 1 ? "essential" : "essentials"} to go before the lights go down.
               </>
             )}
           </p>

@@ -1,7 +1,9 @@
 import type { WatchItem } from "@/lib/types";
 
-/** The cinema visit: 19 December 2026, 20:00 Amsterdam time (CET, UTC+1). */
-export const CINEMA_VISIT = "2026-12-19T20:00:00+01:00";
+/** The cinema visit: Wednesday 16 December 2026, 21:00 Amsterdam time (CET, UTC+1). */
+export const CINEMA_VISIT = "2026-12-16T21:00:00+01:00";
+export const CINEMA_DATE_LABEL = "Wed 16 Dec 2026";
+export const CINEMA_TIME_LABEL = "21:00";
 
 export const FINALE_ID = 20;
 
@@ -29,7 +31,7 @@ export const WATCHLIST: WatchItem[] = [
   { id: 17, releaseDate: "2025-02-14", title: "Captain America: Brave New World", type: "Film", status: "To Watch", priority: "must-watch", universe: "MCU", phase: 5, tags: ["post-endgame", "official"], tmdb: { kind: "movie", id: 822119 } },
   { id: 18, releaseDate: "2025-05-02", title: "Thunderbolts*", type: "Film", status: "To Watch", priority: "must-watch", universe: "MCU", phase: 5, tags: ["post-endgame", "official"], tmdb: { kind: "movie", id: 986056 } },
   { id: 19, releaseDate: "2025-07-25", title: "The Fantastic Four: First Steps", type: "Film", status: "To Watch", priority: "must-watch", universe: "MCU", phase: 6, tags: ["post-endgame", "official"], tmdb: { kind: "movie", id: 617126 } },
-  { id: 20, releaseDate: "2026-12-18", title: "Avengers: Doomsday", type: "Cinema", status: "Tickets Booked", priority: "must-watch", universe: "MCU", phase: 6, tags: ["finale"], note: "Cinema visit on 2026-12-19. Not a to-do item; show as the finish line.", tmdb: { kind: "movie", id: 1003596 } },
+  { id: 20, releaseDate: "2026-12-18", title: "Avengers: Doomsday", type: "Cinema", status: "Tickets Booked", priority: "must-watch", universe: "MCU", phase: 6, tags: ["finale"], note: "Cinema visit on 2026-12-16. Not a to-do item; show as the finish line.", tmdb: { kind: "movie", id: 1003596 } },
 ];
 
 export const WATCH_ITEMS = WATCHLIST.filter((i) => i.id !== FINALE_ID);

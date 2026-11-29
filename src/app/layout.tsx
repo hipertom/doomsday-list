@@ -16,7 +16,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Doomsday Watchlist",
   description:
-    "Catch-up watchlist before Avengers: Doomsday hits the cinema on 19 December 2026.",
+    "Catch-up watchlist before Avengers: Doomsday in the cinema on 16 December 2026.",
 };
 
 export const viewport: Viewport = {

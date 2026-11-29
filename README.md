@@ -1,6 +1,6 @@
 # Doomsday Watchlist
 
-A personal catch-up watchlist for **Avengers: Doomsday** (cinema visit: Fri 19 Dec 2026, 20:00). It's a mobile-first timeline of the 19 titles to watch, with the cinema visit as the finish line.
+A personal catch-up watchlist for **Avengers: Doomsday** (cinema visit: Wed 16 Dec 2026, 21:00). It's a mobile-first timeline of the 19 titles to watch, with the cinema visit as the finish line.
 
 - Statuses (`To Watch`, `In Progress`, `Needs Rewatch`, `Recently Watched`) are stored in Upstash Redis, so they stay in sync across devices.
 - Anyone with the link can view the list. Changing a status requires a PIN, entered once per device.
